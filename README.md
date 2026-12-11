@@ -2,12 +2,19 @@
 
 ## Description
 
-**version 2.2**
+**version 3.0**
 
 The user provides the amount of colors, then the user provides the desired colorblind type, then provides the colors as hex values. 
 From there, the program applies colorblind modifications and tells the user the usability of the colors.
 
-### New features
+### New Features
+
+in-program color review
+- the user has the option to review previous colors when prompted to restart or quit. 
+
+The generated files have been cleaned up and now match the review results
+
+### Features from 2.2
 
 The user can now ask the program to output results to a file. 
 - for 2 color comparisons: the program writes (or overwrites) a single file called colorComparison_color.txt
