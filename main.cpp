@@ -4,7 +4,15 @@
 using namespace std;
 #include <string> 
 
+#include "color.h"
+#include "color.h" // check for header guardds
+
 bool writeToFile;
+
+//global array of colors, so you can reference them later
+vector<ColorComparison> colors;
+
+int main();
 
 //writes the result to a file that the user can reference later
 void writeResultsToFile(string name, string something){
@@ -34,89 +42,22 @@ string colorBlindnessRating(int val){
 
 //takes two hex codes, turns them into RGB for math purposes, does math
 int getDiff(string colorOne, string colorTwo, char blindnessType, string name = "color"){
-  //get the RGB values for the first color
-  //i looked up how to turn string based hex values into ints
-  int valueOneRed = std::stoi(colorOne.substr(0, 2), nullptr, 16);
-  int valueOneGreen = std::stoi(colorOne.substr(2, 2), nullptr, 16);
-  int valueOneBlue = std::stoi(colorOne.substr(4, 2), nullptr, 16);
-
-  //get RGB for the second color
-  int valueTwoRed = std::stoi(colorTwo.substr(0, 2), nullptr, 16);
-  int valueTwoGreen = std::stoi(colorTwo.substr(2, 2), nullptr, 16);
-  int valueTwoBlue = std::stoi(colorTwo.substr(4, 2), nullptr, 16);
-
-  switch(blindnessType){
-    //if the user doesnt specify they get protanopia
-    default:
-    case('p'):
-      //protanopia halves the red value
-      valueOneRed = valueOneRed / 2;
-      valueTwoRed = valueTwoRed / 2;
-
-      //protanopia merges reds and greens
-      valueOneRed = (valueOneRed + valueOneGreen) / 2;
-      valueTwoRed = (valueTwoRed + valueTwoGreen) / 2;
-      valueOneGreen = valueOneRed;
-      valueTwoGreen = valueTwoRed;
-
-      std::cout << "(P)";
-    break;
-    case('d'):
-      //protanopia and deutronopia look the exact fucking same
-      valueOneRed = valueOneRed / 2;
-      valueTwoRed = valueTwoRed / 2;
-
-      //deutronopia merges reds and greens
-      valueOneRed = (valueOneRed + valueOneGreen) / 2;
-      valueTwoRed = (valueTwoRed + valueTwoGreen) / 2;
-      valueOneGreen = valueOneRed;
-      valueTwoGreen = valueTwoRed;
-
-      std::cout << "(D)";
-    break;
-    case('t'):
-      valueOneBlue = valueOneBlue / 2;
-      valueTwoBlue = valueTwoBlue / 2;
-
-      //tritanopia merges blues and greens
-      valueOneBlue = (valueOneBlue + valueOneGreen) / 2;
-      valueTwoBlue = (valueTwoBlue + valueTwoGreen) / 2;
-
-      valueOneGreen = valueOneBlue;
-      valueTwoGreen = valueTwoBlue;
-
-      //tell the user that its doing tritanopia 
-      std::cout << "(T)";
-    break;
-  }
-
-  //calculate the difference between each color
-  int redDiff = valueOneRed - valueTwoRed;
-  int blueDiff = valueOneBlue - valueTwoBlue;
-  int greenDiff = valueOneGreen - valueTwoGreen;
-
-  //ensure all values are positive
-  if(redDiff < 0){ redDiff = redDiff * -1; }
-  if(blueDiff < 0){ blueDiff = blueDiff * -1; }
-  if(greenDiff < 0){ greenDiff = greenDiff * -1; }
+  //put the results into a colorcomparison object
+  ColorComparison comparison(colorOne, colorTwo, blindnessType);
 
   //add the difference together
-  int totalDiff = redDiff + blueDiff + greenDiff;
+  int totalDiff = comparison.GetDifference();
 
   //write stuff to file
   if (writeToFile){
-    string tomp = "r1-" + to_string(valueOneRed);
-    tomp += ", g1-" + to_string(valueOneGreen);
-    tomp += ", b1-" + to_string(valueOneBlue);
-    tomp += "\n";
-    tomp += ", r2-" + to_string(valueTwoRed);
-    tomp += ", g2-" + to_string(valueTwoGreen);
-    tomp += ", b2-" + to_string(valueTwoBlue);
-    tomp += "\n";
-    tomp += ", difference-" + to_string(totalDiff);
-    tomp += ", rating-" + colorBlindnessRating(totalDiff);
+    string tomp = "HEX: " + comparison.GetColor1() + ", " + comparison.GetColor2() + "\n";
+    tomp += "RGB: " + comparison.GetRGBValues() + "\n";
+    tomp += ", difference-" + to_string(totalDiff) + "\n";
+    tomp += ", rating-" + colorBlindnessRating(totalDiff) + "\n";
     writeResultsToFile(name, tomp);
   }
+
+  colors.push_back(comparison);
 
   return totalDiff;
 }
@@ -186,7 +127,7 @@ int variableColorsPalette(char blindnessType){
 
 //gets an array of colors, then compares all of the colors to eachother
 int multiColorsPalette(char blindnessType){
-  int arrayLength;// need to remember what the array length is for 2 seconds
+  int arrayLength = 0;// need to remember what the array length is for 2 seconds
   string trueLength;
 
   std::cout << endl << "How large is your palette (put na if you dont know): ";
@@ -195,6 +136,8 @@ int multiColorsPalette(char blindnessType){
   if(trueLength == "na"){
     variableColorsPalette(blindnessType);
     return 0;
+  } else {
+    arrayLength = stoi(trueLength);
   }
 
   //initialize the array with the length specified before
@@ -230,7 +173,19 @@ int multiColorsPalette(char blindnessType){
   return 0;
 }
 
-int main(){
+int reviewColors(){
+  for(int g = 0; g < colors.size(); g++){
+    std::cout << endl << "Review " << to_string(g) << ":" << endl;
+    std::cout << colors[g].GetColor1() << " ";//show the first color
+    std::cout << colors[g].GetColor2() << endl;//show the second color
+    std::cout << colors[g].GetRGBValues() << " ";//show the rgb values?
+    std::cout << colors[g].GetColorblindnessType() << endl;//
+  }
+
+  return main();
+}
+
+int compare(){
   char blindnessType;
   char isLargerThanTwo;
   char retry;
@@ -259,12 +214,20 @@ int main(){
     twoColorsPalette(blindnessType);
   }
 
-  //for testing. Im compiling an executable on my local machine (which i didnt know i could do!)
-  std::cout << "\nWould you like to restart? (Y or N)";
+  return main();
+}
+
+int main(){
+  char retry;
+
+  //std::cout << "\nWould you like to restart? (Y or N)";
+  std::cout << "\nWhat would you like to do? r = review colors; q = quit; c = compare colors" << endl;
   std::cin >> retry;
 
-  if(retry == 'y'){
-    return main();
+  if(retry == 'c'){
+    return compare();
+  } else if(retry == 'r'){
+    return reviewColors();
   } else {
     return 0;
   }
